@@ -1,3 +1,5 @@
+#include <set>
+
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
@@ -28,4 +30,18 @@ TEST(YAML, yaml_category_read) {
   EXPECT_FALSE(paramHandler.getValue("notARealKey", c1p1));
   ParamHandler badHandler("not-a-real-file.potato");
   EXPECT_FALSE(badHandler.fileOpenedSuccessfully());
+}
+
+TEST(YAML, terrain_fields_are_unique) {
+  const auto terrain =
+      dynacore_YAML::LoadFile(getConfigDirectoryPath() + "default-terrain.yaml");
+  for (auto element = terrain.begin(); element != terrain.end(); ++element) {
+    std::set<std::string> fields;
+    const auto params = element->second;
+    for (auto it = params.begin(); it != params.end(); ++it) {
+      const auto key = it->first.as<std::string>();
+      EXPECT_TRUE(fields.insert(key).second)
+          << element->first.as<std::string>() << ": duplicate " << key;
+    }
+  }
 }
